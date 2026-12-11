@@ -65,29 +65,44 @@
 
 ## 🚀 快速开始
 
+> 下面的克隆命令统一用 HTTPS 地址（公开仓库，无需配置 SSH key）。已经配好 SSH 的，
+> 把地址换成 `git@github.com:HRuiCcc/music-geshizhuanhuan.git` 也一样能用。
+
+### Windows（不敲命令也能用）
+
+1. 页面上点 **Code → Download ZIP**，解压到任意目录（路径别带 `% & !` 之类的特殊符号）；
+2. **双击 `run.bat`** —— 不带参数就是网页版：首次运行会自动建虚拟环境、装依赖，
+   然后自动打开 `http://127.0.0.1:8686`；
+3. 把歌曲/文件夹拖进浏览器页面，转完点下载。
+
+> 只需要装 **Python 3.10+**（[下载页](https://www.python.org/downloads/windows/)，安装第一步务必勾选
+> **Add python.exe to PATH**）。缺 Python、装依赖失败时 `run.bat` 会给出中文提示并停住窗口，不会一闪而过。
+> **不要直接双击 `web/static/index.html`**：那只是界面，没有本地服务时右上角会显示「未连接」，页面里也会提示先启动服务。
+
+命令行 / 习惯 Git 的话：
+
+```powershell
+git clone https://github.com/HRuiCcc/music-geshizhuanhuan.git
+cd music-geshizhuanhuan
+.\run.bat           # 不带参数 = 网页版，等价于 .\run.bat web
+```
+
 ### macOS / Linux
 
 ```bash
-git clone git@github.com:HRuiCcc/music-geshizhuanhuan.git
+git clone https://github.com/HRuiCcc/music-geshizhuanhuan.git
 cd music-geshizhuanhuan
-./run.sh web        # 首次运行自动装依赖，然后自动打开 http://127.0.0.1:8686
-```
-
-### Windows
-
-```powershell
-git clone git@github.com:HRuiCcc/music-geshizhuanhuan.git
-cd music-geshizhuanhuan
-.\run.bat web       # 双击 run.bat 或 PowerShell 运行，自动装依赖并打开浏览器
+./run.sh            # 不带参数 = 网页版；首次运行自动装依赖，然后自动打开 http://127.0.0.1:8686
 ```
 
 ### 网页版（推荐）
 
 ```bash
-./run.sh web                          # macOS/Linux；Windows: run.bat web
+./run.sh web                          # macOS/Linux；Windows: run.bat web（双击 run.bat 效果一样）
 # 启动后自动打开 http://127.0.0.1:8686，拖文件进去即可
 # 可选: ./run.sh web --port 9000
 # 可选: ./run.sh web --no-browser     # 不自动打开浏览器
+# 重复启动不会报错：已经在跑时会把浏览器切到现有服务；端口被别的程序占用才提示换端口
 ```
 
 ### 命令行版
@@ -193,7 +208,18 @@ A：只解密、保持原格式时不需要；需要统一转码（如 `--format
 A：解密是逐字节还原，flac 等无损格式解密后无损；转码为 flac 也无损（ffmpeg flac 编码）。
 
 **Q：Windows 能用吗？**
-A：能，引擎、网页版、命令行版全平台一致。Windows 直接双击 `run.bat` 或 PowerShell 运行 `.\run.bat web`，首次运行自动装依赖、自动打开浏览器；参数与 `run.sh` 完全相同。
+A：能，引擎、网页版、命令行版全平台一致。Windows 直接双击 `run.bat` 即可（默认网页版），首次运行自动装依赖、自动打开浏览器；参数与 `run.sh` 完全相同。
+
+**Q：双击 `web/static/index.html` 后右上角显示「未连接」、拖进去没反应？**
+A：那个 HTML 只是界面，转换要由本机的 Python 服务来做。正确姿势是双击 `run.bat`（macOS/Linux 用 `./run.sh`），
+等窗口里出现 `http://127.0.0.1:8686` 后，在浏览器里那个地址上操作。页面检测到没连上服务时也会直接把步骤写在顶部。
+
+**Q：启动窗口提示端口 8686 被占用？**
+A：说明已经有一个转换器在跑了（重复双击很常见），直接把浏览器打开 `http://127.0.0.1:8686` 用现有的；
+确实要再开一个就用 `run.bat web --port 8687`（macOS/Linux：`./run.sh web --port 8687`）。
+
+**Q：双击 `run.bat` 一闪而过 / 提示没有 Python？**
+A：装 Python 3.10+，安装第一步勾选 `Add python.exe to PATH`，然后重新双击。脚本缺环境时会停住窗口并打印中文解决步骤。
 
 ## 🧱 已知限制
 
