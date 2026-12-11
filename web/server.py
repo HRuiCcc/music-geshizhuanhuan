@@ -233,6 +233,38 @@ def clear():
     return jsonify({"ok": True})
 
 
+def _port_taken(host: str, port: int) -> bool:
+    """端口上是否已经有东西在监听。"""
+    import socket
+
+    try:
+        with socket.create_connection((host, port), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
+def _our_service_running(url: str) -> bool:
+    """端口上跑的是不是本项目的服务（用来兜住「重复双击 run.bat」）。"""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(f"{url}/api/health", timeout=0.8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return bool(data.get("ok")) and "formats" in data and "targets" in data
+    except Exception:
+        return False
+
+
+def _open_browser(url: str) -> None:
+    import webbrowser
+
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
 def main():
     import argparse
 
@@ -243,13 +275,34 @@ def main():
                         help="启动后不自动打开浏览器")
     args = parser.parse_args()
     url = f"http://{args.host}:{args.port}"
+
+    # 重复双击 run.bat：已经开着一个就直接把浏览器切过去，不再报端口占用
+    if _port_taken(args.host, args.port):
+        if _our_service_running(url):
+            print(f"转换服务已经在这台电脑上运行了: {url}")
+            print("直接切到浏览器里用就行；想再开一个请换端口，例如 --port 8687。")
+            if not args.no_browser:
+                _open_browser(url)
+            return 0
+        print(f"[错误] 端口 {args.port} 被别的程序占用了。")
+        print(f"换一个端口再启动，例如: --port 8687  （Windows: run.bat web --port 8687）")
+        return 1
+
     print(f"music-geshizhuanhuan 网页版已启动: {url}")
     print("仅监听本机；文件在你的电脑上本地解密，不会上传到任何服务器。")
+    print("转换过程中请不要关闭这个窗口；按 Ctrl+C 或直接关窗口 = 停止服务。")
     if not args.no_browser:
-        import webbrowser
-        webbrowser.open(url)
-    app.run(host=args.host, port=args.port, debug=False, threaded=True)
+        threading.Timer(0.8, _open_browser, args=(url,)).start()
+    try:
+        app.run(host=args.host, port=args.port, debug=False, threaded=True)
+    except KeyboardInterrupt:
+        print("\n服务已停止。")
+    except OSError as exc:
+        print(f"\n[错误] 服务启动失败: {exc}")
+        print(f"多半是端口 {args.port} 被占用，换一个试试: --port {args.port + 1}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
